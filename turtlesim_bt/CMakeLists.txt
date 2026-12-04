@@ -9,24 +9,32 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(behaviortree_cpp_v3 REQUIRED) 
+find_package(behaviortree_cpp REQUIRED)
 find_package(turtlesim REQUIRED)
+find_package(turtlesim_msgs QUIET)
+if(turtlesim_msgs_FOUND)
+  add_compile_definitions(USE_TURTLESIM_MSGS)
+  set(TURTLESIM_IF_TARGETS ${turtlesim_msgs_TARGETS})
+else()
+  set(TURTLESIM_IF_TARGETS ${turtlesim_TARGETS})
+endif()
 find_package(ament_index_cpp REQUIRED)
-
+find_package(btick REQUIRED)
+find_package(nav2_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 
 add_executable(turtle_bt src/turtle_bt.cpp)
 
-# Proper ament linking
-ament_target_dependencies(turtle_bt
-  rclcpp
-  geometry_msgs 
-  behaviortree_cpp_v3
-  turtlesim
-  ament_index_cpp
+target_link_libraries(turtle_bt PRIVATE
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  behaviortree_cpp::behaviortree_cpp
+  ${TURTLESIM_IF_TARGETS}
+  ament_index_cpp::ament_index_cpp
+  ${nav2_msgs_TARGETS}
+  btick::btick_core
+  ${std_msgs_TARGETS}
 )
-
-# Manually link zmq
-target_link_libraries(turtle_bt zmq)
 
 
 install(TARGETS
